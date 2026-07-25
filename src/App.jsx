@@ -61,7 +61,7 @@ function App() {
               Your mission is to navigate the orbital data nodes to review credentials, experience logs, and project archives. 
             </p>
             <p className="text-accent opacity-80">
-              WARNING: 3D Flight Interface requires keyboard input. For a standard 2D view, engage the SKIP_TO_DOCS protocol.
+              WARNING: 3D Flight Interface supports keyboard and touch controls. For a standard 2D view, engage the SKIP_TO_DOCS protocol.
             </p>
           </div>
 

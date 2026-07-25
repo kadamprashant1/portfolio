@@ -1,6 +1,6 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Stars, Html, Text, Environment } from '@react-three/drei';
+import { Stars, Html, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import { Planet } from './Planet';
 import Shuttle from './Rocket';
@@ -13,6 +13,56 @@ const STATIONS = [
   { id: 'research', name: 'Research Lab', position: [-50, 20, -160], color: '#0055ff' },
   { id: 'projects', name: 'Mission Archive', position: [0, 0, -200], color: '#ff5500' },
 ];
+
+const TouchControlButton = ({ label, onInputChange, keyName, code }) => {
+  const handlePress = (isPressed) => {
+    onInputChange(keyName, code, isPressed);
+  };
+
+  return (
+    <button
+      type="button"
+      className="touch-control-button"
+      onPointerDown={(event) => {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        handlePress(true);
+      }}
+      onPointerUp={(event) => {
+        event.preventDefault();
+        event.currentTarget.releasePointerCapture(event.pointerId);
+        handlePress(false);
+      }}
+      onPointerCancel={(event) => {
+        event.preventDefault();
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        handlePress(false);
+      }}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {label}
+    </button>
+  );
+};
+
+const TouchControlOverlay = ({ onInputChange }) => {
+  return (
+    <div className="touch-controls" aria-label="Touch controls">
+      <div className="touch-controls__panel">
+        <TouchControlButton label="W" keyName="w" code="KeyW" onInputChange={onInputChange} />
+        <TouchControlButton label="A" keyName="a" code="KeyA" onInputChange={onInputChange} />
+        <TouchControlButton label="S" keyName="s" code="KeyS" onInputChange={onInputChange} />
+        <TouchControlButton label="D" keyName="d" code="KeyD" onInputChange={onInputChange} />
+        <TouchControlButton label="THRUST" keyName="space" code="Space" onInputChange={onInputChange} />
+        <TouchControlButton label="BOOST" keyName="shift" code="ShiftLeft" onInputChange={onInputChange} />
+        <TouchControlButton label="DOCK" keyName="e" code="KeyE" onInputChange={onInputChange} />
+        <TouchControlButton label="RESET" keyName="r" code="KeyR" onInputChange={onInputChange} />
+      </div>
+    </div>
+  );
+};
 
 const Spaceship = ({ setPosition, setVelocity, setNearestStation, onDock }) => {
   const { camera } = useThree();
@@ -28,6 +78,16 @@ const Spaceship = ({ setPosition, setVelocity, setNearestStation, onDock }) => {
   // Input state
   const keys = useRef({ w: false, a: false, s: false, d: false, space: false, shift: false, e: false, r: false });
 
+  const dispatchInput = (keyName, code, isPressed) => {
+    const event = new KeyboardEvent(isPressed ? 'keydown' : 'keyup', {
+      key: keyName === 'space' ? ' ' : keyName,
+      code,
+      bubbles: true,
+    });
+
+    window.dispatchEvent(event);
+  };
+
   // Setup input listeners
   React.useEffect(() => {
     const handleKeyDown = (e) => {
@@ -39,7 +99,7 @@ const Spaceship = ({ setPosition, setVelocity, setNearestStation, onDock }) => {
       const key = e.key.toLowerCase();
       if (keys.current.hasOwnProperty(key)) keys.current[key] = false;
       if (e.code === 'Space') keys.current.space = false;
-      
+
       // Reset
       if (key === 'r') {
         camera.position.set(0, 0, 0);
@@ -48,7 +108,7 @@ const Spaceship = ({ setPosition, setVelocity, setNearestStation, onDock }) => {
         speed.current = 0;
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     return () => {
@@ -156,6 +216,18 @@ const StationMarker = ({ position, color, name, id }) => {
 };
 
 const FlightScene = ({ onHUDUpdate, onDock }) => {
+  const [touchInputState, setTouchInputState] = useState({});
+
+  const handleTouchInput = (keyName, code, isPressed) => {
+    setTouchInputState((prev) => ({ ...prev, [keyName]: isPressed }));
+    const event = new KeyboardEvent(isPressed ? 'keydown' : 'keyup', {
+      key: keyName === 'space' ? ' ' : keyName,
+      code,
+      bubbles: true,
+    });
+    window.dispatchEvent(event);
+  };
+
   return (
     <div className="w-full h-screen bg-black absolute inset-0">
       <Canvas camera={{ position: [0, 0, 0], fov: 60, near: 0.1, far: 1000 }}>
@@ -177,6 +249,8 @@ const FlightScene = ({ onHUDUpdate, onDock }) => {
           onDock={onDock}
         />
       </Canvas>
+
+      <TouchControlOverlay onInputChange={handleTouchInput} />
     </div>
   );
 };

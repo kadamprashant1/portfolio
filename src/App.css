@@ -182,3 +182,56 @@
     border-right-color: var(--border);
   }
 }
+
+.touch-controls {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.touch-controls__panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: min(100%, 28rem);
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(2, 8, 23, 0.72);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.touch-control-button {
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.12);
+  color: #7cf7ff;
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.65rem 0.85rem;
+  min-width: 72px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.touch-control-button:active {
+  background: rgba(0, 240, 255, 0.35);
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .touch-controls {
+    display: none;
+  }
+}
