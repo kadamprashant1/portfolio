@@ -14,7 +14,8 @@ const HUD = ({
   return (
     <div className="absolute inset-0 pointer-events-none z-40 p-6 flex flex-col justify-between font-mono text-[var(--color-text-main)] overflow-hidden">
       {/* Top HUD Bar */}
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start gap-2">
+        {/* Left: Position + Velocity */}
         <div className="space-y-1 bg-[var(--color-terminal-bg)] p-3 rounded border border-[var(--color-terminal-border)] pointer-events-auto">
           <div className="text-xs opacity-70">CURRENT_POSITION</div>
           <div className="text-accent text-sm md:text-base">
@@ -28,18 +29,28 @@ const HUD = ({
           <div className="text-accent text-sm md:text-base">{velocity.toFixed(2)} u/s</div>
         </div>
 
+        {/* Center: SYSTEM ONLINE — moved here so it doesn't overlap touch buttons */}
+        <div className="bg-[var(--color-terminal-bg)] px-3 py-2 rounded border border-[var(--color-terminal-border)] text-center">
+          <div className="text-xs opacity-70">SYS_STATUS</div>
+          <div className="flex items-center gap-2 text-accent text-xs mt-1">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            SYSTEM ONLINE
+          </div>
+        </div>
+
+        {/* Right: Nodes + Buttons */}
         <div className="flex flex-col items-end gap-2">
           <div className="bg-[var(--color-terminal-bg)] p-3 rounded border border-[var(--color-terminal-border)] text-right">
             <div className="text-xs opacity-70">DATA_NODES_ACCESSED</div>
             <div className="text-accent text-lg font-bold">{stationsVisited} / {totalStations}</div>
           </div>
-          <button 
+          <button
             onClick={onSkip}
             className="pointer-events-auto bg-[rgba(0,240,255,0.1)] hover:bg-[rgba(0,240,255,0.2)] border border-[var(--color-terminal-border)] px-4 py-2 rounded text-xs text-accent transition-colors backdrop-blur-sm"
           >
             SKIP_TO_DOCS (2D)
           </button>
-          <button 
+          <button
             onClick={() => setShowHelp(!showHelp)}
             className="pointer-events-auto bg-[rgba(0,240,255,0.1)] hover:bg-[rgba(0,240,255,0.2)] border border-[var(--color-terminal-border)] p-2 rounded text-accent transition-colors backdrop-blur-sm"
             aria-label="Toggle Controls"
@@ -56,22 +67,14 @@ const HUD = ({
         <div className="w-16 h-16 border border-accent rounded-full absolute"></div>
       </div>
 
-      {/* Bottom HUD Bar */}
-      <div className="flex justify-between items-end">
-        <div className="bg-[var(--color-terminal-bg)] p-3 rounded border border-[var(--color-terminal-border)] pointer-events-auto">
-          <div className="text-xs opacity-70">SYS_STATUS</div>
-          <div className="flex items-center gap-2 text-accent text-sm md:text-base">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-            SYSTEM ONLINE
-          </div>
-        </div>
-
+      {/* Bottom HUD Bar — only proximity alert, centered so it doesn't clash with touch buttons */}
+      <div className="flex justify-center items-end pb-36 md:pb-0">
         {nearestStation && (
-          <div className="bg-[var(--color-terminal-bg)] p-3 rounded border border-[var(--color-terminal-border)] animate-pulse border-accent">
+          <div className="bg-[var(--color-terminal-bg)] p-3 rounded border border-accent animate-pulse border-accent text-center">
             <div className="text-xs opacity-70">PROXIMITY_ALERT</div>
             <div className="text-accent text-sm font-bold">
               NODE: {nearestStation.name.toUpperCase()}<br/>
-              PRESS [E] TO DOCK
+              PRESS [E] / TAP DOCK TO ENTER
             </div>
           </div>
         )}

@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Stars, Html, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import { Planet } from './Planet';
 import Shuttle from './Rocket';
+import TouchControls from './TouchControls';
 
 const STATIONS = [
   { id: 'bio', name: 'Bio Station', position: [0, 0, -50], color: '#00f0ff' },
@@ -216,24 +217,27 @@ const StationMarker = ({ position, color, name, id }) => {
 };
 
 const FlightScene = ({ onHUDUpdate, onDock }) => {
-  const [touchInputState, setTouchInputState] = useState({});
+  const handleTouchKeyDown = useCallback((key) => {
+    // Dispatch a real keyboard event so the Spaceship's window listener picks it up
+    const eventKey = key === 'space' ? ' ' : key;
+    const code = key === 'space' ? 'Space' : `Key${key.toUpperCase()}`;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: eventKey, code, bubbles: true }));
+  }, []);
 
-  const handleTouchInput = (keyName, code, isPressed) => {
-    setTouchInputState((prev) => ({ ...prev, [keyName]: isPressed }));
-    const event = new KeyboardEvent(isPressed ? 'keydown' : 'keyup', {
-      key: keyName === 'space' ? ' ' : keyName,
-      code,
-      bubbles: true,
-    });
-    window.dispatchEvent(event);
-  };
+  const handleTouchKeyUp = useCallback((key) => {
+    const eventKey = key === 'space' ? ' ' : key;
+    const code = key === 'space' ? 'Space' : `Key${key.toUpperCase()}`;
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: eventKey, code, bubbles: true }));
+  }, []);
 
   return (
     <div className="w-full h-screen bg-black absolute inset-0">
       <Canvas camera={{ position: [0, 0, 0], fov: 60, near: 0.1, far: 1000 }}>
         <color attach="background" args={['#02040a']} />
-        
-        <ambientLight intensity={0.5} />
+
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[5, 10, 5]} intensity={1.5} color="#ffffff" />
+        <directionalLight position={[-5, -5, -5]} intensity={0.4} color="#8899ff" />
         <Environment preset="night" />
         <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
 
@@ -242,7 +246,7 @@ const FlightScene = ({ onHUDUpdate, onDock }) => {
           <StationMarker key={station.id} {...station} />
         ))}
 
-        <Spaceship 
+        <Spaceship
           setPosition={(pos) => onHUDUpdate('position', pos)}
           setVelocity={(vel) => onHUDUpdate('velocity', vel)}
           setNearestStation={(station) => onHUDUpdate('nearestStation', station)}
@@ -250,7 +254,8 @@ const FlightScene = ({ onHUDUpdate, onDock }) => {
         />
       </Canvas>
 
-      <TouchControlOverlay onInputChange={handleTouchInput} />
+      {/* On-screen touch controls overlay */}
+      <TouchControls onKeyDown={handleTouchKeyDown} onKeyUp={handleTouchKeyUp} />
     </div>
   );
 };
