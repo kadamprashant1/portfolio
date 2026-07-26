@@ -85,7 +85,7 @@ npm run deploy
 ## 👨‍💻 About the Author
 
 **Prashant Kadam**  
-*Cisco Trainee & Software Developer*  
+*Software Engineer*  
 
 Check out my profiles:
 - [GitHub](https://github.com/kadamprashant1)
