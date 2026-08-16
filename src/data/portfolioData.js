@@ -41,6 +41,13 @@ export const portfolioData = {
   ],
   education: [
     {
+      id: 2,
+      degree: "Master of Technology in Computer Science in Information Security",
+      institution: "National Institute of Technology Karnataka, Surathkal",
+      dateRange: "2026 - present",
+      notable: "Focus: ML, Gen AI, Networking, Data Structures & Algorithms, Cryptography"
+    },
+    {
       id: 1,
       degree: "Bachelor of Technology in Information Technology",
       institution: "Government College of Engineering, Aurangabad Maharashtra",
