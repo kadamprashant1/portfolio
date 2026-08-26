@@ -1,60 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Share+Tech+Mono&display=swap');
 @import "tailwindcss";
 
 @theme {
   --color-accent: #00f0ff;
+  --color-ink: #14171C;
+  --color-ink-2: #1B1F26;
+  --color-ink-3: #20242C;
+  --color-paper: #EDEAE0;
+  --color-slate: #8B93A1;
+  --color-amber: #E8A33D;
+  --color-green: #4F9E6B;
+  --color-red: #D9695F;
+  --color-violet: #9E8CD9;
 }
-/* typi changes */
+
 :root {
-  --color-bg: #050914; /* Deep Navy / Near-Black */
-  --color-accent: #00f0ff; /* Neon Cyan */
+  /* Editorial Palette */
+  --ink: #14171C;
+  --ink-2: #1B1F26;
+  --ink-3: #20242C;
+  --paper: #EDEAE0;
+  --slate: #8B93A1;
+  --amber: #E8A33D;
+  --green: #4F9E6B;
+  --red: #D9695F;
+  --violet: #9E8CD9;
+  --line: rgba(237, 234, 224, 0.10);
+  --line-strong: rgba(237, 234, 224, 0.18);
+
+  /* Sci-fi Flight Theme Palette */
+  --color-bg: #14171C;
+  --color-accent: #00f0ff;
   --color-accent-glow: rgba(0, 240, 255, 0.5);
-  --color-text-main: #e2e8f0;
-  --color-text-muted: #94a3b8;
-  --color-terminal-bg: rgba(5, 9, 20, 0.85);
-  --color-terminal-border: rgba(0, 240, 255, 0.3);
+  --color-text-main: #EDEAE0;
+  --color-text-muted: #8B93A1;
+  --color-terminal-bg: rgba(27, 31, 38, 0.95);
+  --color-terminal-border: rgba(237, 234, 224, 0.18);
   
-  --font-mono: 'Share Tech Mono', monospace;
+  --font-serif: 'Fraunces', serif;
   --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Share Tech Mono', monospace;
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text-main);
+  background-color: var(--ink);
+  color: var(--paper);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
 }
 
-/* Typography Utilities */
+/* Custom Font Utilities */
+.font-serif {
+  font-family: var(--font-serif);
+}
 .font-mono {
   font-family: var(--font-mono);
 }
-
-.text-accent {
-  color: var(--color-accent);
+.font-sans {
+  font-family: var(--font-sans);
 }
 
-/* Sci-fi Heading Styles */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-/* Custom Scrollbar for fallback/modals */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-terminal-border);
+  background: var(--line-strong);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
+  background: var(--amber);
 }
 
 /* Glow effects */
@@ -67,6 +87,6 @@ h1, h2, h3, h4, h5, h6 {
 
 /* App Container */
 #root {
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
 }
