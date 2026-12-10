@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
+import heroArtwork from '../assets/hero.png';
 
 export default function MainLandingPage({ onLaunch3D }) {
   // Reflex mini-game state
@@ -43,14 +44,14 @@ export default function MainLandingPage({ onLaunch3D }) {
   };
 
   return (
-    <div className="bg-[#14171C] text-[#EDEAE0] font-sans min-h-screen">
+    <div className="landing-page min-h-screen">
       {/* Sticky Navigation */}
-      <nav className="sticky top-0 z-50 bg-[#14171C]/90 backdrop-blur-md flex justify-between items-center px-7 py-4 border-b border-[rgba(237,234,224,0.10)]">
+      <nav className="landing-nav sticky top-0 z-50 flex justify-between items-center px-7 py-4">
         <a className="font-mono text-sm flex items-center gap-2 text-[#EDEAE0] no-underline font-medium hover:opacity-80 transition-opacity" href="#top">
           <span className="w-5 h-5 rounded bg-[#E8A33D] inline-block shadow-[0_0_8px_rgba(232,163,61,0.4)]"></span>
           Prashant Kadam
         </a>
-        <div className="hidden md:flex gap-6 text-[13.5px] text-[#8B93A1]">
+        <div className="landing-nav-links hidden md:flex gap-6 text-[13.5px]">
           <a href="#about" className="hover:text-[#EDEAE0] transition-colors">About</a>
           <a href="#projects" className="hover:text-[#EDEAE0] transition-colors">Projects</a>
           <a href="#open-source" className="hover:text-[#EDEAE0] transition-colors">Open Source</a>
@@ -67,32 +68,41 @@ export default function MainLandingPage({ onLaunch3D }) {
         </button>
       </nav>
 
-      <div className="max-w-[1040px] mx-auto px-7" id="top">
+      <div className="landing-content max-w-[1040px] mx-auto px-7" id="top">
         {/* HERO / ABOUT */}
-        <section className="pt-16 pb-8" id="about">
-          <div className="font-mono text-xs tracking-wider uppercase mb-4 flex items-center gap-2 text-[#E8A33D]">
-            <span className="w-1.5 h-1.5 rounded-full bg-current inline-block"></span>
-            Software Engineer · NITK Surathkal
-          </div>
-          <h1 className="font-serif italic text-3xl md:text-5xl font-medium tracking-tight leading-tight max-w-[760px] mb-5">
-            Prashant Kadam builds things, breaks things, and writes down what he learns.
-          </h1>
-          <p className="text-[#8B93A1] text-base max-w-[620px] mb-8 leading-relaxed">
-            Software Engineer Trainee at Cisco (2024–2025), working across fullstack Python and Streamlit tooling — flaky-test detection, code-complexity analysis, and a Redis caching layer that cut response time by 85.57%.
-          </p>
-          <div className="flex gap-3 flex-wrap mb-10">
-            <button 
-              onClick={onLaunch3D}
-              className="bg-[#E8A33D] hover:bg-[#f0b04a] text-[#14171C] font-mono font-semibold text-xs md:text-sm px-5 py-3 rounded-lg flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(232,163,61,0.3)]"
-            >
-              <span>🚀</span> PLAY 3D SIMULATOR
-            </button>
-            <a className="border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#EDEAE0] no-underline transition-colors" href="#projects">
-              $ view projects →
-            </a>
-            <a className="border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#8B93A1] hover:text-[#EDEAE0] no-underline transition-colors" href="#contact">
-              Get in touch
-            </a>
+        <section className="landing-hero pt-16 pb-8" id="about">
+          <div className="landing-hero-grid">
+            <div className="landing-hero-copy">
+              <div className="font-mono text-xs tracking-wider uppercase mb-4 flex items-center gap-2 text-[#E8A33D]">
+                <span className="w-1.5 h-1.5 rounded-full bg-current inline-block"></span>
+                Software Engineer · NITK Surathkal
+              </div>
+              <h1 className="landing-hero-title font-serif text-3xl md:text-4xl lg:text-[44px] font-medium tracking-tight leading-[1.08] mb-5">
+                Prashant Kadam builds things, breaks things, and writes down what he learns.
+              </h1>
+              <p className="text-[#A8B0BF] text-base max-w-[620px] mb-8 leading-relaxed">
+                Software Engineer Trainee at Cisco (2024–2025), working across fullstack Python and Streamlit tooling — flaky-test detection, code-complexity analysis, and a Redis caching layer that cut response time by 85.57%.
+              </p>
+              <div className="flex gap-3 flex-wrap mb-10">
+                <button
+                  onClick={onLaunch3D}
+                  className="landing-primary-button bg-[#E8A33D] hover:bg-[#f0b04a] text-[#14171C] font-mono font-semibold text-xs md:text-sm px-5 py-3 rounded-lg flex items-center gap-2 transition-all"
+                >
+                  <span>🚀</span> PLAY 3D SIMULATOR
+                </button>
+                <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#EDEAE0] no-underline transition-colors" href="#projects">
+                  $ view projects →
+                </a>
+                <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#A8B0BF] hover:text-[#EDEAE0] no-underline transition-colors" href="#contact">
+                  Get in touch
+                </a>
+              </div>
+            </div>
+            <div className="landing-hero-art" aria-hidden="true">
+              <div className="landing-art-orbit landing-art-orbit-one"></div>
+              <div className="landing-art-orbit landing-art-orbit-two"></div>
+              <img src={heroArtwork} alt="" />
+            </div>
           </div>
 
           {/* STAT STRIP */}
