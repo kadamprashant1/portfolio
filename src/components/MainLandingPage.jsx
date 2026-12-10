@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import heroArtwork from '../assets/hero.png';
 
+const GITHUB_PROFILE_API = 'https://api.github.com/users/kadamprashant1';
+
 export default function MainLandingPage({ onLaunch3D }) {
+  const [githubProfile, setGithubProfile] = useState(null);
+  const [githubError, setGithubError] = useState('');
   // Reflex mini-game state
   const [reflexState, setReflexState] = useState('idle'); // idle, waiting, ready, done
   const [reflexText, setReflexText] = useState('Click to start');
@@ -11,6 +15,43 @@ export default function MainLandingPage({ onLaunch3D }) {
   const [bestTime, setBestTime] = useState(null);
   const [attempts, setAttempts] = useState(0);
   const [timeoutId, setTimeoutId] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadGitHubProfile = async () => {
+      try {
+        const response = await fetch(GITHUB_PROFILE_API, {
+          headers: { Accept: 'application/vnd.github+json' },
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`GitHub profile request failed (${response.status}).`);
+        }
+
+        const profile = await response.json();
+        if (
+          !profile ||
+          typeof profile.login !== 'string' ||
+          typeof profile.html_url !== 'string' ||
+          typeof profile.avatar_url !== 'string' ||
+          !Number.isInteger(profile.public_repos) ||
+          !Number.isInteger(profile.followers)
+        ) {
+          throw new Error('GitHub returned an unexpected profile format.');
+        }
+
+        setGithubProfile(profile);
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        setGithubError(error instanceof Error ? error.message : 'GitHub profile could not be loaded.');
+      }
+    };
+
+    loadGitHubProfile();
+    return () => controller.abort();
+  }, []);
 
   const handleReflexClick = () => {
     if (reflexState === 'idle' || reflexState === 'done') {
@@ -62,9 +103,9 @@ export default function MainLandingPage({ onLaunch3D }) {
         </div>
         <button 
           onClick={onLaunch3D}
-          className="bg-[rgba(0,240,255,0.15)] hover:bg-[rgba(0,240,255,0.3)] border border-[#00f0ff] text-[#00f0ff] font-mono text-xs px-3 py-1.5 rounded transition-all flex items-center gap-1.5 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
+          className="bg-[rgba(232,163,61,0.10)] hover:bg-[rgba(232,163,61,0.18)] border border-[rgba(232,163,61,0.55)] text-[#E8A33D] font-mono text-xs px-3 py-1.5 rounded transition-colors flex items-center gap-1.5"
         >
-          <span>🚀</span> 3D SIMULATOR
+          <span></span> 3D SIMULATOR
         </button>
       </nav>
 
@@ -81,14 +122,14 @@ export default function MainLandingPage({ onLaunch3D }) {
                 Prashant Kadam builds things, breaks things, and writes down what he learns.
               </h1>
               <p className="text-[#A8B0BF] text-base max-w-[620px] mb-8 leading-relaxed">
-                Software Engineer Trainee at Cisco (2024–2025), working across fullstack Python and Streamlit tooling — flaky-test detection, code-complexity analysis, and a Redis caching layer that cut response time by 85.57%.
+                Software Engineer Trainee at Cisco (2024–2025), Contributed to STUBIT, a Python-based QoS automation testing framework, reducing test execution time by 41%, and developed tools for flaky test detection and code quality analysis. Optimized application performance through Redis caching, achieving an 85% response-time improvement, while enhancing SQL queries, automating CI/CD pipelines, and improving software reliability and maintainability.
               </p>
               <div className="flex gap-3 flex-wrap mb-10">
                 <button
                   onClick={onLaunch3D}
                   className="landing-primary-button bg-[#E8A33D] hover:bg-[#f0b04a] text-[#14171C] font-mono font-semibold text-xs md:text-sm px-5 py-3 rounded-lg flex items-center gap-2 transition-all"
                 >
-                  <span>🚀</span> PLAY 3D SIMULATOR
+                  <span></span> PLAY 3D SIMULATOR
                 </button>
                 <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#EDEAE0] no-underline transition-colors" href="#projects">
                   $ view projects →
@@ -108,7 +149,9 @@ export default function MainLandingPage({ onLaunch3D }) {
           {/* STAT STRIP */}
           <div className="grid grid-cols-2 md:grid-cols-4 border-t border-[rgba(237,234,224,0.10)] pt-5">
             <div className="p-3 border-r border-b md:border-b-0 border-[rgba(237,234,224,0.10)]">
-              <div className="font-mono text-xl md:text-2xl font-semibold text-[#E8A33D]">30</div>
+              <div className="font-mono text-xl md:text-2xl font-semibold text-[#E8A33D]">
+                {githubProfile ? githubProfile.public_repos : githubError ? 'Unavailable' : 'Loading…'}
+              </div>
               <div className="text-xs text-[#8B93A1] mt-1">public repos</div>
             </div>
             <div className="p-3 md:border-r border-b md:border-b-0 border-[rgba(237,234,224,0.10)]">
@@ -124,6 +167,11 @@ export default function MainLandingPage({ onLaunch3D }) {
               <div className="text-xs text-[#8B93A1] mt-1">latency cut via Redis</div>
             </div>
           </div>
+          {githubError && (
+            <p className="mt-3 text-xs text-[#D9695F]" role="status">
+              GitHub profile unavailable: {githubError}
+            </p>
+          )}
         </section>
 
         {/* PROJECTS */}
@@ -255,9 +303,9 @@ export default function MainLandingPage({ onLaunch3D }) {
 
               <button 
                 onClick={onLaunch3D}
-                className="w-full bg-[#00f0ff] hover:bg-[#33f3ff] text-[#14171C] font-mono font-bold text-sm py-3.5 rounded-lg flex items-center justify-center gap-2 transition-all shadow-[0_0_15px_rgba(0,240,255,0.4)]"
+                className="w-full bg-[#E8A33D] hover:bg-[#f0b04a] text-[#14171C] font-mono font-bold text-sm py-3.5 rounded-lg flex items-center justify-center gap-2 transition-colors"
               >
-                <span>🚀</span> LAUNCH 3D MISSION [FULLSCREEN]
+                <span></span> LAUNCH 3D MISSION [FULLSCREEN]
               </button>
             </div>
 
@@ -307,10 +355,15 @@ export default function MainLandingPage({ onLaunch3D }) {
             <p className="text-[#8B93A1] text-sm">Notes on what got built, and what broke along the way.</p>
           </div>
           <div className="flex flex-col">
-            <div className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)]">
-              <span className="text-sm font-medium">Cutting API latency 85.57% with a Redis caching layer</span>
-              <span className="font-mono text-xs text-[#8B93A1]">Draft</span>
-            </div>
+            <a
+              href={`${import.meta.env.BASE_URL}src/Blog/redis_caching.html`}
+              className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)] text-[#EDEAE0] no-underline"
+            >
+              <span className="text-sm font-medium text-left hover:text-[#E8A33D] transition-colors">
+                Cutting API latency 85% with a Redis caching layer
+              </span>
+              <span className="font-mono text-xs text-[#8B93A1] shrink-0">Read article →</span>
+            </a>
             <div className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)]">
               <span className="text-sm font-medium">What I learned sending my first upstream PR to curl_cffi</span>
               <span className="font-mono text-xs text-[#8B93A1]">Draft</span>
@@ -329,10 +382,27 @@ export default function MainLandingPage({ onLaunch3D }) {
             <p className="text-[#8B93A1] text-sm">Fastest way to reach me is LinkedIn, GitHub, or Email.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <a className="bg-[#1B1F26] border border-[rgba(237,234,224,0.18)] hover:border-[#E8A33D] rounded-xl p-5 flex justify-between items-center text-none transition-colors" href="https://github.com/kadamprashant1" target="_blank" rel="noreferrer">
-              <div>
-                <div className="text-sm font-medium">GitHub</div>
-                <div className="font-mono text-xs text-[#8B93A1] mt-0.5">@kadamprashant1</div>
+            <a className="bg-[#1B1F26] border border-[rgba(237,234,224,0.18)] hover:border-[#E8A33D] rounded-xl p-5 flex justify-between items-center text-none transition-colors" href={githubProfile?.html_url || portfolioData.profile.github} target="_blank" rel="noreferrer">
+              <div className="flex items-center gap-3 min-w-0">
+                {githubProfile && (
+                  <img
+                    className="w-10 h-10 rounded-full object-cover shrink-0"
+                    src={githubProfile.avatar_url}
+                    alt=""
+                  />
+                )}
+                <div className="min-w-0">
+                  <div className="text-sm font-medium truncate">
+                    {githubProfile?.name || githubProfile?.login || 'GitHub'}
+                  </div>
+                  <div className="font-mono text-xs text-[#8B93A1] mt-0.5">
+                    @{githubProfile?.login || 'kadamprashant1'}
+                    {githubProfile && ` · ${githubProfile.followers} followers`}
+                  </div>
+                  {githubProfile?.bio && (
+                    <div className="text-xs text-[#8B93A1] mt-1 truncate">{githubProfile.bio}</div>
+                  )}
+                </div>
               </div>
               <span className="text-[#E8A33D] font-mono">→</span>
             </a>
