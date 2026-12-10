@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimizing Dashboard Performance with Redis · Caching Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- highlight.js for syntax highlighting (mermaid handled separately) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0d1117;
+      --surface: #141921;
+      --surface-raised: #1b1f26;
+      --paper: #edeae0;
+      --muted: #a8b0bf;
+      --amber: #e8a33d;
+      --line: rgba(237, 234, 224, 0.12);
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Fraunces', Georgia, serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 82% 0%, rgba(0, 240, 255, 0.08), transparent 28rem),
+        radial-gradient(circle at 10% 35%, rgba(158, 140, 217, 0.06), transparent 30rem),
+        var(--ink);
+      color: var(--paper);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .article-nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem max(1.25rem, calc((100vw - 1040px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .article-brand,
+    .article-back {
+      color: var(--paper);
+      text-decoration: none;
+    }
+
+    .article-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font: 500 0.85rem var(--font-mono);
+    }
+
+    .article-brand-mark {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 3px;
+      background: var(--amber);
+    }
+
+    .article-back {
+      color: var(--muted);
+      font: 0.75rem var(--font-mono);
+      transition: color 160ms ease;
+    }
+
+    .article-back:hover,
+    .article-back:focus-visible {
+      color: var(--amber);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(2.5rem, 7vw, 5.5rem) 1.75rem 5rem;
+    }
+
+    .article-eyebrow {
+      margin-bottom: 1rem;
+      color: var(--amber);
+      font: 0.72rem var(--font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      color: var(--paper);
+      line-height: 1.3;
+    }
+
+    h1 {
+      max-width: 850px;
+      font: 500 clamp(2.25rem, 6vw, 3.75rem)/1.08 var(--font-serif);
+      margin-top: 0;
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.035em;
+    }
+
+    h2 {
+      font: 500 1.7rem var(--font-serif);
+      margin-top: 3rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-top: 2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    p {
+      max-width: 78ch;
+      margin-bottom: 1.1rem;
+      color: #c4ccd7;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: rgba(232, 163, 61, 0.1);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: #f0c27b;
+    }
+
+    pre {
+      background: #090d12;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      padding: 1.2rem;
+      overflow-x: auto;
+      margin: 1.4rem 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #d3dae4;
+      font-size: 0.85rem;
+    }
+
+    .hljs {
+      background: transparent;
+    }
+
+    ul, ol {
+      max-width: 78ch;
+      margin: 0.5rem 0 1.3rem 1.5rem;
+      color: #c4ccd7;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    blockquote {
+      border-left: 3px solid var(--amber);
+      background: rgba(232, 163, 61, 0.06);
+      padding: 0.9rem 1.2rem;
+      margin: 1.2rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      color: var(--muted);
+    }
+
+    blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .mermaid {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin: 1.8rem 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 2.5rem 0;
+    }
+
+    .metrics-list {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 1.2rem 1.5rem;
+      border-radius: 1rem;
+      margin: 1rem 0;
+    }
+
+    .metrics-list ul {
+      margin-bottom: 0;
+    }
+
+    .footer-note {
+      margin-top: 2.5rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+      border-top: 1px dashed var(--line);
+      padding-top: 1.5rem;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .article-nav { padding-inline: 1rem; }
+      .container { padding: 3rem 1rem 4rem; }
+      h1 { font-size: 2.3rem; }
+      h2 { font-size: 1.45rem; }
+      pre { padding: 0.9rem; font-size: 0.78rem; }
+      .article-brand { font-size: 0.72rem; }
+      .article-back { font-size: 0.68rem; }
+    }
+  </style>
+  <!-- mermaid for sequence diagram -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        background: '#0d1117',
+        primaryColor: '#1b1f26',
+        primaryBorderColor: '#e8a33d',
+        primaryTextColor: '#edeae0',
+        lineColor: '#8b93a1',
+        signalColor: '#edeae0',
+        signalTextColor: '#edeae0',
+        actorBkg: '#1b1f26',
+        actorBorder: '#e8a33d',
+        actorTextColor: '#edeae0',
+        noteBkgColor: '#20242c',
+        noteBorderColor: '#9e8cd9',
+        noteTextColor: '#edeae0',
+      }
+    });
+  </script>
+  <!-- highlight.js (we'll initialize manually after DOM ready) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+      document.querySelectorAll('pre code').forEach((el) => {
+        hljs.highlightElement(el);
+      });
+    });
+  </script>
+</head>
+<body>
+<nav class="article-nav">
+  <a class="article-brand" href="../../">
+    <span class="article-brand-mark" aria-hidden="true"></span>
+    Prashant Kadam
+  </a>
+  <a class="article-back" href="../../#blog">← Back to portfolio</a>
+</nav>
+<main class="container">
+  <!-- Markdown content rendered as HTML -->
+  <div class="article-eyebrow">Technical Writing · Redis Caching</div>
+  <h1>Optimizing Dashboard Performance with Redis: A Production-Oriented Caching Design</h1>
+
+  <h2>Context and Problem</h2>
+  <p>As dashboard usage increased, two symptoms began to appear together: page-load latency was rising, and database CPU utilization was climbing.</p>
+  <p>The underlying issue was not an inefficient query or a failing database. It was repeated work. Each dashboard request executed the same SQL queries even when the underlying data had not changed for hours. For a read-heavy workload, repeatedly computing identical results is an avoidable cost.</p>
+  <p>We introduced Redis as an in-memory cache for these frequently requested dashboard queries. The relational database remains the system of record; Redis stores disposable, time-bounded copies that can be regenerated whenever necessary.</p>
+  <p>That distinction is important. The cache improves the read path, but it does not become another source of truth.</p>
+
+  <h2>Architecture</h2>
+  <p>The implementation uses the <strong>cache-aside (lazy-loading) pattern</strong>. The backend API is responsible for cache reads, database queries, cache population, and invalidation. Redis has no direct connection to the database.</p>
+  <p>This approach keeps cache policy in the application layer and avoids requiring a broader change to the existing data-access architecture.</p>
+
+  <h3>Read and write flows</h3>
+  <p>On a read, the API checks Redis first. A cache hit returns the stored payload. On a miss, the API queries the database, stores the result with a TTL, and returns it to the dashboard. If Redis is unavailable, the API falls back to the database, subject to a concurrency limit.</p>
+  <p>On a write, the application commits the database transaction first and then invalidates the affected cache entries. The database remains authoritative throughout.</p>
+
+  <!-- Mermaid sequence diagram -->
+  <div class="mermaid">
+    sequenceDiagram
+      autonumber
+      participant UI as Dashboard UI
+      participant API as Backend API
+      participant R as Redis
+      participant DB as Database (source of truth)
+
+      Note over UI,DB: Read path
+      UI->>API: GET dashboard data
+      API->>R: GET cache key
+      alt Cache hit
+          R-->>API: Serialized value
+      else Cache miss
+          R-->>API: nil
+          API->>DB: SELECT
+          DB-->>API: Result set
+          API->>R: SET key value EX ttl
+      else Redis error or timeout
+          API->>DB: SELECT (concurrency-limited fallback)
+          DB-->>API: Result set
+      end
+      API-->>UI: 200 OK with data
+
+      Note over UI,DB: Write path
+      API->>DB: UPDATE and COMMIT
+      DB-->>API: Commit OK
+      API->>R: DEL affected keys
+  </div>
+
+  <h2>Implementation</h2>
+  <p>The examples use Python and <code>redis-py</code>. They illustrate the core mechanics: deterministic cache keys, bounded database concurrency, protection against concurrent cache rebuilds, and best-effort cache writes.</p>
+
+  <h3>1. Cache reads and population</h3>
+  <pre><code class="language-python">import hashlib
+import json
+import random
+import threading
+import time
+import uuid
+
+import redis
+
+r = redis.Redis(
+    host="localhost",
+    port=6379,
+    decode_responses=True,
+    socket_timeout=0.1,
+    socket_connect_timeout=0.1,
+)
+
+# This limit is per application process.
+db_slots = threading.BoundedSemaphore(10)
+
+RELEASE_LOCK = """
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+end
+return 0
+"""
+
+
+def cache_key(tenant_id, widget, filters):
+    raw = json.dumps(filters, sort_keys=True)
+    digest = hashlib.sha256(raw.encode()).hexdigest()[:16]
+    return f"dash:v1:{tenant_id}:{widget}:{digest}"
+
+
+def query_db(loader):
+    if not db_slots.acquire(timeout=2):
+        raise RuntimeError("database busy")
+
+    try:
+        return json.dumps(loader(), default=str)
+    finally:
+        db_slots.release()
+
+
+def get_cached(key, loader, ttl=60):
+    lock = f"lock:{key}"
+    token = str(uuid.uuid4())
+
+    try:
+        for _ in range(20):  # Wait approximately one second for a rebuild.
+            cached = r.get(key)
+            if cached is not None:
+                return json.loads(cached)
+
+            if r.set(lock, token, nx=True, px=5000):
+                break
+
+            time.sleep(0.05)
+
+    except redis.RedisError:
+        return json.loads(query_db(loader))
+
+    try:
+        payload = query_db(loader)
+
+        try:
+            jitter = random.randint(0, ttl // 10)
+            r.set(key, payload, ex=ttl + jitter)
+        except redis.RedisError:
+            # The database result is still usable if cache population fails.
+            pass
+
+        return json.loads(payload)
+
+    finally:
+        try:
+            r.eval(RELEASE_LOCK, 1, lock, token)
+        except redis.RedisError:
+            pass</code></pre>
+
+  <p>The <code>loader</code> is the function that executes the SQL query. The tenant identifier must come from the authenticated server-side session or security context, not from an untrusted request parameter. Cache keys must preserve the same tenant and authorization boundaries as the underlying query.</p>
+  <p>The semaphore limits concurrent database work within one process. It is not a global limit across a multi-process or multi-instance deployment; the aggregate limit must be considered when sizing database capacity.</p>
+  <p>The short Redis timeouts are intentional. A cache should not add a long delay to a request when the cache service is unhealthy.</p>
+
+  <h3>2. Cache invalidation</h3>
+  <p>Invalidation should happen only after the database transaction commits. Deleting the cache before the commit risks allowing another request to repopulate it from the old database state.</p>
+  <pre><code class="language-python">def invalidate(tenant_id, widget):
+    pattern = f"dash:v1:{tenant_id}:{widget}:*"
+
+    try:
+        for key in r.scan_iter(match=pattern, count=500):
+            r.unlink(key)
+    except redis.RedisError:
+        pass  # Log the failure; TTL expiry remains the fallback.</code></pre>
+
+  <p><code>SCAN</code> is preferable to <code>KEYS</code> because it avoids a single blocking keyspace operation. It still traverses the keyspace, however, so pattern-based invalidation should be evaluated against the size and activity of the Redis instance.</p>
+  <p>For larger deployments, maintain a set of keys for each widget or use a more targeted invalidation strategy. The right choice depends on key cardinality and write patterns.</p>
+
+  <h3>3. Dashboard refresh</h3>
+  <p>The dashboard schedules its next poll only after the current request has completed. This avoids overlapping refresh calls when an API response takes longer than expected.</p>
+  <pre><code class="language-javascript">async function refresh(url, render) {
+  try {
+    const res = await fetch(url);
+
+    if (res.ok) {
+      render(await res.json());
+    }
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setTimeout(() => refresh(url, render), 30000);
+  }
+}</code></pre>
+
+  <p>In a production UI, the polling lifecycle should also account for component unmounting, request cancellation, non-success HTTP responses, and visibility changes. Those concerns are separate from the server-side cache, but they affect the load generated by the dashboard.</p>
+
+  <h2>Engineering Decisions and Trade-offs</h2>
+
+  <h3>Cache-key design</h3>
+  <p>A cache key must represent every input that can change the result. The implementation uses a namespace, a schema version, the tenant, the widget, and a stable hash of the filters:</p>
+  <pre><code class="language-text">dash:v1:{tenant_id}:{widget}:{hash(filters)}</code></pre>
+
+  <p>There are two important reasons for this structure:</p>
+  <ul>
+    <li><strong>Isolation:</strong> Omitting tenant or permission scope can expose one user's data to another. Authorization-sensitive inputs must be reflected in the key or enforced independently before serving the cached result.</li>
+    <li><strong>Schema evolution:</strong> Incrementing the key version, such as moving from <code>v1</code> to <code>v2</code>, allows a new payload shape to coexist with old entries while the old keys expire.</li>
+  </ul>
+  <p>The filter serialization must also be deterministic. Sorting JSON keys prevents equivalent filter objects with different property order from producing different cache keys.</p>
+
+  <h3>TTL and invalidation</h3>
+  <p>Every cached value receives a TTL based on the freshness requirements of its dashboard widget. A metric that changes frequently may need a shorter TTL than a report that is updated only occasionally.</p>
+  <p>The implementation adds a small random jitter to the TTL. Without jitter, entries populated at roughly the same time can expire together and create a burst of database traffic.</p>
+  <p>For writes, the order is deliberate:</p>
+  <ol>
+    <li>Commit the database transaction.</li>
+    <li>Invalidate the affected cache entries.</li>
+    <li>Allow subsequent reads to rebuild the cache from committed data.</li>
+  </ol>
+  <p>This does not provide strict consistency. A race is still possible: a reader can fetch an old database value, a writer can commit and delete the cache key, and then the reader can write its old result into Redis. The TTL bounds the duration of that stale entry.</p>
+  <p>If the application requires stronger consistency guarantees, simple cache-aside invalidation may not be sufficient. That requirement should be addressed explicitly rather than assuming that deletion makes the cache strongly consistent.</p>
+
+  <h3>Cache stampede protection</h3>
+  <p>When a popular key expires, many requests can miss simultaneously and execute the same expensive query. This is commonly called a <strong>cache stampede</strong>.</p>
+  <p>The implementation uses a short-lived Redis lock:</p>
+  <pre><code class="language-text">SET lock_key token NX PX timeout</code></pre>
+  <p>Only the request that acquires the lock should rebuild the entry. Other requests wait briefly and retry the cache lookup.</p>
+  <p>The lock uses a unique token. Release is performed through a Lua script that deletes the lock only when the stored token matches the caller's token. This prevents a request from deleting a lock that has expired and since been acquired by another request.</p>
+  <p>The wait loop is intentionally bounded. A request should not wait indefinitely for another worker to rebuild a cache entry.</p>
+
+  <h3>Redis failure and database protection</h3>
+  <p>Redis is an optimization, not a request-critical source of data. A Redis timeout or connection failure should therefore lead to a database fallback rather than an immediate application failure.</p>
+  <p>That fallback needs its own protection. If Redis is unavailable, every cache miss becomes a database read. Without a concurrency limit, the fallback path can transfer the entire dashboard workload to the database at once.</p>
+  <p>The example uses a bounded semaphore to cap concurrent database queries per process. In a horizontally scaled deployment, remember that each process has its own semaphore; capacity planning must account for the total number of application processes.</p>
+  <p>Cache read failures, cache write failures, and invalidation failures should be logged and monitored. Silently tolerating a cache error is reasonable for request availability, but silently losing operational visibility is not.</p>
+
+  <h3>Memory management</h3>
+  <p>Redis should have an explicit <code>maxmemory</code> limit and an eviction policy appropriate to its role. For an instance dedicated to disposable cache data, <code>allkeys-lru</code> is a sensible starting point.</p>
+  <p>Memory policy is not a substitute for measuring key size, TTL distribution, eviction rate, and workload behavior. Those measurements determine whether the selected policy and instance size are appropriate.</p>
+
+  <h2>Operational Metrics</h2>
+  <p>A cache should be judged by its effect on the application, not simply by whether Redis is returning values.</p>
+  <p>Track at least:</p>
+  <div class="metrics-list">
+    <ul>
+      <li><strong>Cache hit ratio</strong>, broken down by dashboard widget.</li>
+      <li><strong>API latency</strong>, particularly p50, p95, and p99, before and after the change.</li>
+      <li><strong>Database CPU utilization and query rate</strong>, to verify that repeated reads have actually been reduced.</li>
+      <li><strong>Redis memory usage and evictions</strong>, to understand cache pressure.</li>
+      <li><strong>Redis errors and timeouts</strong>, to identify reliability problems and fallback activity.</li>
+    </ul>
+  </div>
+  <p>These metrics should be reviewed together. A high hit ratio is not useful if API latency has not improved, and a lower database query rate is not a success if Redis memory pressure is causing frequent evictions.</p>
+
+  <hr>
+
+  <p>Cache-aside is a practical way to reduce repeated database reads for a read-heavy dashboard without changing the database's role as the system of record. The application remains in control of cache behavior, while Redis provides fast access to results that can be safely regenerated.</p>
+  <p>The trade-off is operational complexity and bounded staleness. Cache keys must preserve tenant and authorization boundaries, invalidation must follow committed writes, concurrent rebuilds need protection, and Redis failures must not overwhelm the database.</p>
+  <p>The implementation is only successful when production measurements confirm the expected improvement. Use per-widget hit ratios, API latency percentiles, database load, and Redis health to validate the design and tune TTLs over time.</p>
+
+  <div class="footer-note">
+    <p>This document is a production-oriented caching design guide. Code snippets are illustrative; adapt them to your application’s framework and security model.</p>
+  </div>
+</main>
+</body>
+</html>
