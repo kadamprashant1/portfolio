@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import FlightScene from './components/FlightScene';
-import HUD from './components/HUD';
-import TerminalModal from './components/TerminalModal';
-import FallbackPage from './components/FallbackPage';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import MainLandingPage from './components/MainLandingPage';
+
+const FlightScene = lazy(() => import('./components/FlightScene'));
+const HUD = lazy(() => import('./components/HUD'));
+const TerminalModal = lazy(() => import('./components/TerminalModal'));
+const FallbackPage = lazy(() => import('./components/FallbackPage'));
 
 function App() {
   const [viewState, setViewState] = useState('landing'); // landing, flight, fallback
@@ -42,46 +44,7 @@ function App() {
   }, [viewState]);
 
   if (viewState === 'landing') {
-    return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-[var(--color-bg)] text-center px-4 relative overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] pointer-events-none"></div>
-        <div className="z-10 space-y-8 max-w-2xl">
-          <div className="space-y-4">
-            <h1 className="text-4xl md:text-6xl font-bold text-accent glow-text tracking-widest">
-              MISSION CONTROL
-            </h1>
-            <h2 className="text-lg md:text-xl font-mono text-[var(--color-text-muted)] tracking-widest">
-              PORTFOLIO // SYS v3.0
-            </h2>
-          </div>
-          
-          <div className="bg-[var(--color-terminal-bg)] border border-accent p-6 rounded text-left font-mono text-sm leading-relaxed shadow-[0_0_15px_rgba(0,240,255,0.1)]">
-            <p className="mb-4"><span className="text-accent">&gt;</span> WELCOME PILOT.</p>
-            <p className="mb-4">
-              Your mission is to navigate the orbital data nodes to review credentials, experience logs, and project archives. 
-            </p>
-            <p className="text-accent opacity-80">
-              WARNING: 3D Flight Interface supports keyboard and touch controls. For a standard 2D view, engage the SKIP_TO_DOCS protocol.
-            </p>
-          </div>
-
-          <div className="flex flex-col md:flex-row justify-center gap-4 pt-4">
-            <button 
-              onClick={() => setViewState('flight')}
-              className="bg-[rgba(0,240,255,0.2)] hover:bg-[rgba(0,240,255,0.4)] border border-accent px-8 py-3 rounded font-mono font-bold text-accent transition-all hover:scale-105"
-            >
-              BEGIN MISSION [3D]
-            </button>
-            <button 
-              onClick={() => setViewState('fallback')}
-              className="bg-transparent hover:bg-white/5 border border-[var(--color-text-muted)] px-8 py-3 rounded font-mono text-[var(--color-text-muted)] transition-all"
-            >
-              SKIP TO DOCS [2D]
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <MainLandingPage onLaunch3D={() => setViewState('flight')} />;
   }
 
   if (viewState === 'fallback') {
@@ -93,30 +56,44 @@ function App() {
         >
           &lt; ABORT TO MAIN
         </button>
-        <FallbackPage />
+        <Suspense fallback={<div className="w-full h-screen flex items-center justify-center bg-[var(--color-bg)] font-mono text-accent">INITIALIZING DOCS...</div>}>
+          <FallbackPage />
+        </Suspense>
       </div>
     );
   }
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
-      <FlightScene onHUDUpdate={handleHUDUpdate} onDock={handleDock} />
-      
-      {!activeSection && (
-        <HUD 
-          position={hudData.position}
-          velocity={hudData.velocity}
-          nearestStation={hudData.nearestStation}
-          stationsVisited={visitedStations.size}
-          totalStations={6}
-          onSkip={() => setViewState('fallback')}
-        />
-      )}
-      
-      <TerminalModal 
-        activeSection={activeSection} 
-        onClose={closeDock} 
-      />
+      {/* Return to Portfolio Landing Button */}
+      <button 
+        onClick={() => setViewState('landing')}
+        className="fixed top-4 left-4 z-50 bg-[#1B1F26]/90 border border-[#00f0ff]/50 text-[#00f0ff] hover:bg-[#00f0ff]/20 font-mono text-xs px-3 py-1.5 rounded backdrop-blur-md transition-all flex items-center gap-1.5 shadow-[0_0_10px_rgba(0,240,255,0.2)] cursor-pointer"
+      >
+        &lt; EXIT TO PORTFOLIO
+      </button>
+
+      <Suspense fallback={<div className="w-full h-screen flex items-center justify-center bg-[var(--color-bg)] font-mono text-accent tracking-widest text-lg glow-text animate-pulse">INITIALIZING FLIGHT SYSTEMS...</div>}>
+        <FlightScene onHUDUpdate={handleHUDUpdate} onDock={handleDock} />
+        
+        {!activeSection && (
+          <HUD 
+            position={hudData.position}
+            velocity={hudData.velocity}
+            nearestStation={hudData.nearestStation}
+            stationsVisited={visitedStations.size}
+            totalStations={6}
+            onSkip={() => setViewState('fallback')}
+          />
+        )}
+        
+        {activeSection && (
+          <TerminalModal 
+            activeSection={activeSection} 
+            onClose={closeDock} 
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

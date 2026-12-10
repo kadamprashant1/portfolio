@@ -1,96 +1,78 @@
-# 🚀 3D Interactive Portfolio
+# Hi, I'm Prashant Kadam
 
-![3D Portfolio Preview](https://img.shields.io/badge/Status-Live-success?style=for-the-badge)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![Threejs](https://img.shields.io/badge/threejs-black?style=for-the-badge&logo=three.js&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
+Welcome aboard. This repository is my digital launchpad: part portfolio, part interactive experiment, and part field journal for the things I build and the lessons they leave behind.
 
-Welcome to my 3D Interactive Portfolio! This project re-imagines the traditional resume as an immersive space flight experience. Built using **React**, **Three.js** (via React Three Fiber), and **Tailwind CSS**, you can pilot a fully procedural Space Shuttle to explore different "Data Nodes" representing my skills, experience, and projects.
+[![Live portfolio](https://img.shields.io/badge/Enter_the_Portfolio-Live-success?style=for-the-badge)](https://kadamprashant1.github.io/portfolio/)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=three.js&logoColor=FFFFFF)](https://threejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=FFFFFF)](https://vite.dev/)
 
-🔗 **[Live Demo](https://kadamprashant1.github.io/portfolio/)**
+## Choose Your Route
 
----
+- **Meet me:** Read my bio, experience, education, skills, and research.
+- **Explore projects:** Open practical work across Python, machine learning, NLP, Flutter, Flask, and React.
+- **Launch the 3D simulator:** Pilot a procedural space shuttle through an interactive resume.
+- **Play Reflex.exe:** Test your reaction speed and chase a better personal best.
+- **Read the blog:** Explore notes on Redis caching and other engineering problems.
 
-## ✨ Features
 
-- **🚀 3D Flight Simulator:** Take control of a highly detailed, procedurally generated Space Shuttle.
-- **🪐 Procedural Planets:** Each resume section (Bio, Experience, Projects, etc.) is represented by a unique, coded 3D planet with rings, wireframes, and orbits.
-- **📱 Full Mobile Support:** Responsive on-screen thumb controls (D-Pad, Thrust, Boost) designed for a smooth mobile flight experience.
-- **⌨️ Keyboard Controls:** Fly using standard `WASD` or Arrow keys, `Space` for Thrust, and `Shift` for Boost.
-- **📄 2D Fallback Mode:** Not a fan of flying? Instantly toggle to a clean, traditional 2D document view.
-- **📡 Dynamic HUD:** Real-time telemetry overlay showing position, velocity, node proximity alerts, and system status.
 
----
+## Tech Stack
 
-## 🎮 How to Play / Navigate
+- React 19
+- Vite 8
+- Three.js and React Three Fiber
+- Drei
+- Tailwind CSS 4
+- Lucide React and React Icons
+- GitHub Pages with `gh-pages`
 
-| Action | Desktop (Keyboard) | Mobile (Touch) |
-| :--- | :--- | :--- |
-| **Pitch & Yaw** | `W` `A` `S` `D` / Arrows | Left D-Pad |
-| **Thrust** | `Space` (Hold) | Right 🚀 Button (Hold) |
-| **Boost** | `Shift` (Hold with Thrust) | Hold 🚀 for 0.5s to auto-upgrade to ⚡ Boost |
-| **Dock / Access Node** | `E` (When near a planet) | `DOCK` Button (Center of D-Pad) |
-| **Reset Position** | `R` | Reload Page |
+## Run the Mission
 
-Fly near a data node (planet). When the proximity alert flashes, press **Dock** to open the terminal and read about that specific section of my portfolio!
+1. Clone the repository:
 
----
-
-## 🛠️ Tech Stack
-
-- **Framework:** [React 19](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **3D Engine:** [Three.js](https://threejs.org/)
-- **React 3D Integration:** [@react-three/fiber](https://docs.pmnd.rs/react-three-fiber/getting-started/introduction) & [@react-three/drei](https://github.com/pmndrs/drei)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons:** [Lucide React](https://lucide.dev/) & [React Icons](https://react-icons.github.io/react-icons/)
-- **Deployment:** [gh-pages](https://www.npmjs.com/package/gh-pages) (GitHub Pages)
-
----
-
-## 🚀 Running Locally
-
-Want to run the simulation on your own machine? 
-
-1. **Clone the repository:**
    ```bash
-   git clone https://github.com/kadamprashant1/portfolio.git
-   cd portfolio
+   git clone https://github.com/kadamprashant1/portfoil_game.git
+   cd portfoil_game
    ```
 
-2. **Install dependencies:**
+2. Install dependencies:
+
    ```bash
    npm install
    ```
 
-3. **Start the development server:**
+3. Start the development server:
+
    ```bash
    npm run dev
    ```
 
-4. **Open your browser:** Navigate to `http://localhost:5173/portfolio/`
+4. Open `http://localhost:5173/portfolio/`.
 
----
+## Commands
 
-## 📦 Deployment
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create the production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run Oxlint |
+| `npm run deploy` | Build and publish to GitHub Pages |
 
-This project is configured to deploy automatically to GitHub Pages using the `gh-pages` package. 
+## Deployment
 
-To deploy manually:
-```bash
-npm run deploy
-```
+Every push to `main` uses `.github/workflows/main.yml` to build the Vite app and publish `dist/` to the `gh-pages` branch.
 
----
+## Find Me Beyond the Repository
 
-## 👨‍💻 About the Author
-
-**Prashant Kadam**  
-*Software Engineer*  
-
-Check out my profiles:
 - [GitHub](https://github.com/kadamprashant1)
+- [LinkedIn](https://www.linkedin.com/in/prashant-kadam-12552721a/)
 - [LeetCode](https://leetcode.com/u/Oxima_e/)
 - [Codeforces](https://codeforces.com/profile/kadamprashantnotofficial)
+- [ORCID](https://orcid.org/0009-0009-9625-6468)
+- [Email](mailto:kadamprashantnotofficial@gmail.com)
 
 ---
-*If you find this project interesting, feel free to give it a ⭐️!*
+
+Thanks for visiting this corner of the internet. If something here sparked an idea, solved a problem, or made you curious to explore further, it has already served its purpose.

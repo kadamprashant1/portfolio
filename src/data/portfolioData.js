@@ -26,16 +26,18 @@ export const portfolioData = {
   experience: [
     {
       id: 1,
-      title: "STE Trainee",
-      organization: "Cisco | Bangaluru, India",
-      dateRange: "Nov 2024 - Nov 2025",
+      title: "Software Engineer Trainee",
+      organization: "Cisco Systems Inc.",
+      dateRange: "2024 – 2025",
       description: [
-        "Contributed to development of STUBIT test framework, which enables hardware-less automation script bug fixing which reduces mean time to fix bugs around 41%.",
-        "Developed microservices-based tool to detect flaky test cases at the iteration level, quantifying impact on test coverage and improving overall QA reliability.",
-        "Built a tool to analyse cyclomatic complexity of code across GitHub repository using Streamlit, Docker, Python, Radon, and Jenkin significantly increasing Code Quality.",
-        "Optimized SQL queries, improving execution time from ~1 min to 15 sec.",
-        "Implemented redis caching, causing a significant improvement of 85.57% in application response time.",
-        "Designed and maintained Jenkins CI/CD pipelines, automating workflows and significantly reducing manual tasks."
+        "Developed and maintained Python-based automation tools and internal engineering applications using Python, Streamlit, pyATS, and PyTest, supporting testing workflows and improving engineering productivity.",
+        "Designed and contributed to STUBIT, a Python-based automation testing framework for Quality of Service (QoS) modules in the IOS-XR testing repository, shifting hardware-dependent testing toward software-based unit testing and reducing test execution time by 41%.",
+        "Developed a microservices-based flaky test detection tool to identify unstable test cases at the iteration level and quantify their impact on test coverage and overall QA reliability.",
+        "Built a microservices-driven code analysis tool using Python, Streamlit, Radon, Docker, and Jenkins to evaluate cyclomatic complexity across GitHub repositories, supporting code quality assessment and maintainability.",
+        "Implemented Redis caching, improving application response time by 85.57% through more efficient data retrieval and reduced redundant processing.",
+        "Designed and optimized SQL queries to improve database access efficiency and support data-intensive application workflows.",
+        "Created and maintained Jenkins CI/CD pipelines to automate build and testing workflows, streamline validation, and improve development efficiency.",
+        "Troubleshot application issues, resolved software defects, and documented technical workflows to improve application stability and maintainability."
       ]
     }
   ],
