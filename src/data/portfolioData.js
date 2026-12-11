@@ -75,6 +75,13 @@ export const portfolioData = {
   },
   projects: [
     {
+      id: 6,
+      title: "RAG – Survey Paper Assistant (Draft Studio)",
+      tags: ["RAG", "LLM", "LangChain", "Vector Databases"],
+      description: "Built a RAG-powered platform that processes up to 20 research PDFs to generate summaries, survey outlines, and comparative insights. Developed an IEEE LaTeX editor with live compilation, PDF preview, AI draft auditing, and automated BibTeX generation.",
+      sourceLink: "https://github.com/devagrawal-24/RAG/"
+    },
+    {
       id: 1,
       title: "Advance Plagiarism Tool",
       tags: ["Python", "Flask", "NLP", "NLTK"],
@@ -84,7 +91,7 @@ export const portfolioData = {
     {
       id: 3,
       title: "Brain Tumor Detection",
-      tags: ["Python", "Machine Learning", "Computer Vision"],
+      tags: ["Python", "CNN", "Computer Vision"],
       description: "Developed a Brain Tumor Detection Project utilizing Machine Learning techniques and image processing to accurately identify and classify tumors in medical scans.",
       sourceLink: "https://github.com/kadamprashant1/BrainTumorDetection_main"
     },

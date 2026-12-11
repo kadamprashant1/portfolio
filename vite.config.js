@@ -18,6 +18,7 @@ export default defineConfig({
       input: {
         main: resolve(projectRoot, 'index.html'),
         redisCaching: resolve(projectRoot, 'src', 'Blog', 'redis_caching.html'),
+        curlCffiBlog: resolve(projectRoot, 'src', 'Blog', 'curl_cffi_blog.html'),
       },
       output: {
         manualChunks(id) {

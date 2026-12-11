@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1117">
+  <title>What I Learned from Sending My First Upstream PR to curl_cffi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0d1117;
+      --surface: #141921;
+      --paper: #edeae0;
+      --muted: #a8b0bf;
+      --amber: #e8a33d;
+      --line: rgba(237, 234, 224, 0.12);
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Fraunces', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 82% 0%, rgba(0, 240, 255, 0.08), transparent 28rem),
+        radial-gradient(circle at 10% 35%, rgba(158, 140, 217, 0.06), transparent 30rem),
+        var(--ink);
+      color: var(--paper);
+      font-family: var(--font-sans);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .article-nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem max(1.25rem, calc((100vw - 1040px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .article-brand,
+    .article-back {
+      color: var(--paper);
+      text-decoration: none;
+    }
+
+    .article-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font: 500 0.85rem var(--font-mono);
+    }
+
+    .article-brand-mark {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 3px;
+      background: var(--amber);
+    }
+
+    .article-back {
+      color: var(--muted);
+      font: 0.75rem var(--font-mono);
+    }
+
+    .article-brand:hover,
+    .article-back:hover {
+      color: var(--amber);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(2.5rem, 7vw, 5.5rem) 1.75rem 5rem;
+    }
+
+    .article-eyebrow {
+      margin-bottom: 1rem;
+      color: var(--amber);
+      font: 0.72rem var(--font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      color: var(--paper);
+      line-height: 1.3;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0 0 1.25rem;
+      font: 500 clamp(2.25rem, 6vw, 3.75rem)/1.08 var(--font-serif);
+      letter-spacing: -0.035em;
+    }
+
+    header > p {
+      max-width: 70ch;
+      margin: 0 0 3rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      margin: 3rem 0 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--line);
+      font: 500 1.7rem var(--font-serif);
+    }
+
+    h3 {
+      margin: 2rem 0 0.8rem;
+      font-size: 1.1rem;
+    }
+
+    p, ul {
+      max-width: 78ch;
+      color: #c4ccd7;
+    }
+
+    p {
+      margin: 0 0 1.1rem;
+    }
+
+    ul {
+      margin: 0.5rem 0 1.3rem 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    a {
+      color: var(--amber);
+    }
+
+    code {
+      border-radius: 4px;
+      background: rgba(232, 163, 61, 0.1);
+      padding: 0.15rem 0.4rem;
+      color: #f0c27b;
+      font: 0.9em var(--font-mono);
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 1.4rem 0;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      background: #090d12;
+      padding: 1.2rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #d3dae4;
+      font-size: 0.85rem;
+    }
+
+    footer {
+      margin-top: 3rem;
+      border-top: 1px dashed var(--line);
+      padding-top: 1.5rem;
+    }
+
+    footer p {
+      margin-top: 1rem;
+      color: var(--muted);
+      font: 0.85rem var(--font-mono);
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .article-nav { padding-inline: 1rem; }
+      .container { padding: 3rem 1rem 4rem; }
+      h1 { font-size: 2.3rem; }
+      h2 { font-size: 1.45rem; }
+      pre { padding: 0.9rem; font-size: 0.78rem; }
+      .article-brand { font-size: 0.72rem; }
+      .article-back { font-size: 0.68rem; }
+    }
+  </style>
+</head>
+<body>
+<nav class="article-nav">
+  <a class="article-brand" href="../../">
+    <span class="article-brand-mark" aria-hidden="true"></span>
+    Prashant Kadam
+  </a>
+  <a class="article-back" href="../../#blog">← Back to portfolio</a>
+</nav>
+<main class="container">
+  <div class="article-eyebrow">Technical Writing · Open Source</div>
+<article class="blog-post">
+
+  <header>
+    <h1>What I Learned from Sending My First Upstream PR to curl_cffi</h1>
+    <p>
+      My experience contributing to an established Python open-source
+      project, understanding its architecture, and learning through
+      real-world code reviews.
+    </p>
+  </header>
+
+  <section>
+    <h2>Getting Started with Open Source</h2>
+    <p>
+      Contributing to an open-source project is something many developers
+      think about, but working with an established codebase is a different
+      experience.
+    </p>
+    <p>
+      I recently contributed to
+      <a href="https://github.com/lexiforest/curl_cffi"
+         target="_blank" rel="noopener noreferrer">curl_cffi</a>,
+      a Python library built around libcurl that provides powerful
+      HTTP capabilities, including browser impersonation.
+    </p>
+    <p>
+      My first contribution addressed a missing feature in AsyncSession:
+      adding support for connection upkeep.
+    </p>
+  </section>
+
+  <section>
+    <h2>Understanding the Problem</h2>
+    <p>
+      The synchronous Session already supported an
+      <code>upkeep()</code> method, but AsyncSession did not expose
+      equivalent functionality.
+    </p>
+    <p>
+      Connection upkeep is useful for maintaining idle connections.
+      In HTTP/2, this can involve sending PING frames to help keep
+      connections alive.
+    </p>
+    <p>
+      My goal was to bring this functionality to AsyncSession while
+      respecting its asynchronous connection-pooling architecture.
+    </p>
+  </section>
+
+  <section>
+    <h2>Understanding the Existing Architecture</h2>
+    <p>
+      Before implementing anything, I explored how AsyncSession manages
+      its curl handles and connection pool.
+    </p>
+    <ul>
+      <li><code>AsyncSession</code> manages asynchronous requests.</li>
+      <li>The connection pool stores reusable curl handles.</li>
+      <li><code>Curl</code> wraps the underlying libcurl handle.</li>
+      <li><code>curl_easy_upkeep()</code> performs connection maintenance.</li>
+    </ul>
+    <p>
+      The important part was ensuring that handles retrieved from
+      the pool were safely returned after upkeep operations completed.
+    </p>
+  </section>
+
+  <section>
+    <h2>Implementing AsyncSession.upkeep()</h2>
+    <p>
+      I implemented an asynchronous upkeep method that retrieves
+      idle connections from the pool, schedules upkeep operations
+      through the event loop executor, and collects their return codes.
+    </p>
+
+    <pre><code class="language-python">async def upkeep(self) -> list[int]:
+    self._check_session_closed()
+
+    pooled_curls = []
+    tasks = []
+
+    while True:
+        try:
+            curl = self.pool.get_nowait()
+        except asyncio.QueueEmpty:
+            break
+
+        pooled_curls.append(curl)
+
+        if curl:
+            tasks.append(
+                self.loop.run_in_executor(
+                    None, curl.upkeep
+                )
+            )
+
+    try:
+        return list(await asyncio.gather(*tasks))
+    finally:
+        for curl in pooled_curls:
+            self.push_curl(curl)</code></pre>
+
+    <p>
+      One important detail is the use of the <code>finally</code>
+      block. It ensures that retrieved curl handles are returned
+      to the connection pool even if an upkeep operation raises
+      an exception.
+    </p>
+  </section>
+
+  <section>
+    <h2>Learning Through Code Review</h2>
+    <p>
+      One of the most valuable parts of this contribution was
+      the review process.
+    </p>
+    <p>
+      The maintainer provided feedback about the implementation
+      and clarified that there was no multi interface available
+      for this upkeep operation.
+    </p>
+    <p>
+      The contribution went through several refinements, including
+      tightening the implementation, using the existing
+      <code>push_curl()</code> method, and updating documentation.
+    </p>
+    <p>
+      This taught me that code review is not just about fixing
+      mistakes. It is about understanding the project's conventions
+      and making implementation decisions that fit its architecture.
+    </p>
+  </section>
+
+  <section>
+    <h2>Documentation and Usage</h2>
+    <p>
+      I also updated the advanced documentation to demonstrate
+      connection upkeep for both synchronous and asynchronous sessions.
+    </p>
+
+    <pre><code class="language-python">from curl_cffi import AsyncSession
+
+async with AsyncSession() as session:
+    await session.get("https://example.com")
+    await session.upkeep()</code></pre>
+
+    <p>
+      Documentation is an important part of any contribution.
+      A feature becomes much more useful when developers can
+      understand how to use it.
+    </p>
+  </section>
+
+  <section>
+    <h2>What I Learned</h2>
+    <ul>
+      <li>
+        <strong>Codebase exploration:</strong>
+        Understand existing implementations before introducing new functionality.
+      </li>
+      <li>
+        <strong>Resource management:</strong>
+        Learn how connection pools manage reusable resources safely.
+      </li>
+      <li>
+        <strong>Async programming:</strong>
+        Gain practical experience with asyncio, executors, queues,
+        and concurrent tasks.
+      </li>
+      <li>
+        <strong>Code reviews:</strong>
+        Use maintainer feedback to improve implementation quality.
+      </li>
+      <li>
+        <strong>Documentation:</strong>
+        Treat documentation as part of the feature, not an afterthought.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <p>
+      My first upstream contribution was merged into curl_cffi
+      as Pull Request #640.
+    </p>
+    <p>
+      The change introduced <code>AsyncSession.upkeep()</code>,
+      bringing connection upkeep support to asynchronous sessions
+      and improving API parity with the synchronous implementation.
+    </p>
+    <p>
+      The biggest takeaway was not the number of lines I changed.
+      It was learning how real-world open-source development works:
+      understanding an existing codebase, identifying a problem,
+      implementing a solution, responding to feedback, and
+      improving the final result.
+    </p>
+    <p>
+      This was my first upstream contribution, and hopefully
+      the beginning of many more.
+    </p>
+  </section>
+
+  <footer>
+    <h3>Contribution</h3>
+    <a href="https://github.com/lexiforest/curl_cffi/pull/640/"
+       target="_blank" rel="noopener noreferrer">
+      View Pull Request #640 →
+    </a>
+
+    <p>
+      Python · asyncio · libcurl · HTTP/2 · Open Source
+    </p>
+  </footer>
+
+</article>
+</main>
+</body>
+</html>
