@@ -101,12 +101,7 @@ export default function MainLandingPage({ onLaunch3D }) {
           <a href="#blog" className="hover:text-[#EDEAE0] transition-colors">Blog</a>
           <a href="#contact" className="hover:text-[#EDEAE0] transition-colors">Contact</a>
         </div>
-        <button 
-          onClick={onLaunch3D}
-          className="bg-[rgba(232,163,61,0.10)] hover:bg-[rgba(232,163,61,0.18)] border border-[rgba(232,163,61,0.55)] text-[#E8A33D] font-mono text-xs px-3 py-1.5 rounded transition-colors flex items-center gap-1.5"
-        >
-          <span></span> 3D SIMULATOR
-        </button>
+
       </nav>
 
       <div className="landing-content max-w-[1040px] mx-auto px-7" id="top">
@@ -129,7 +124,7 @@ export default function MainLandingPage({ onLaunch3D }) {
                   onClick={onLaunch3D}
                   className="landing-primary-button bg-[#E8A33D] hover:bg-[#f0b04a] text-[#14171C] font-mono font-semibold text-xs md:text-sm px-5 py-3 rounded-lg flex items-center gap-2 transition-all"
                 >
-                  <span></span> PLAY 3D SIMULATOR
+                  <span></span> PLAY GAMES
                 </button>
                 <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#EDEAE0] no-underline transition-colors" href="#projects">
                   $ view projects →
@@ -217,8 +212,16 @@ export default function MainLandingPage({ onLaunch3D }) {
               @@ <b className="text-[#EDEAE0]">lexiforest/curl_cffi</b> · AsyncSession @@
             </div>
             <div className="text-sm mb-3">
-              Implemented an <code className="bg-[#20242C] px-1.5 py-0.5 rounded text-[#E8A33D] font-mono text-xs">upkeep()</code> method for <code className="bg-[#20242C] px-1.5 py-0.5 rounded text-[#E8A33D] font-mono text-xs">AsyncSession</code> to support long-running async sessions.
+                Implemented async connection upkeep using <code className="bg-[#20242C] px-1.5 py-0.5 rounded text-[#E8A33D] font-mono text-xs">curl_easy_upkeep</code> to enable keep-alive functionality and HTTP/2 PING frames for pooled connections.
             </div>
+            <a
+              href="https://github.com/lexiforest/curl_cffi/pull/640/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-[#E8A33D] hover:underline"
+            >
+              Source →
+            </a>  
             <div className="flex gap-4 items-center font-mono text-[11.5px]">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] text-[#4F9E6B] bg-[rgba(79,158,107,0.12)]">
                 ✓ merged · PR #640
@@ -228,8 +231,9 @@ export default function MainLandingPage({ onLaunch3D }) {
           <p className="mt-4 text-xs md:text-sm text-[#8B93A1]">
             Also active on{' '}
             <a href="https://leetcode.com/u/Oxima_e/" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">LeetCode (1700+)</a>,{' '}
-            <a href="https://codeforces.com/profile/kadamprashantnotofficial" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">Codeforces (1100+)</a>, and{' '}
-            <a href="https://cp.certmetrics.com/cisco/en/public/verify/credential/0566bd6ec787438d9aaf9faaae031e65" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">Cisco CCNA/DevNet Certified</a>.
+            <a href="https://codeforces.com/profile/kadamprashantnotofficial" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">Codeforces (1100+)</a>, 
+            <a href="https://cp.certmetrics.com/cisco/en/public/verify/credential/0566bd6ec787438d9aaf9faaae031e65" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">Cisco CCNA</a>, and{' '}
+            <a href="https://cp.certmetrics.com/cisco/en/public/verify/credential/e161f189957e403182a6f92810b4e5df" target="_blank" rel="noreferrer" className="text-[#E8A33D] font-medium hover:underline">Cisco DevNet Certified</a>.
           </p>
         </section>
 
@@ -364,10 +368,15 @@ export default function MainLandingPage({ onLaunch3D }) {
               </span>
               <span className="font-mono text-xs text-[#8B93A1] shrink-0">Read article →</span>
             </a>
-            <div className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)]">
-              <span className="text-sm font-medium">What I learned sending my first upstream PR to curl_cffi</span>
-              <span className="font-mono text-xs text-[#8B93A1]">Draft</span>
-            </div>
+            <a
+              href={`${import.meta.env.BASE_URL}src/Blog/curl_cffi_blog.html`}
+              className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)] text-[#EDEAE0] no-underline"
+            >
+              <span className="text-sm font-medium text-left hover:text-[#E8A33D] transition-colors">
+                What I learned sending my first upstream PR to curl_cffi
+              </span>
+              <span className="font-mono text-xs text-[#8B93A1] shrink-0">Read article →</span>
+            </a>
             <div className="flex justify-between items-baseline gap-4 py-4 border-b border-[rgba(237,234,224,0.10)]">
               <span className="text-sm font-medium">Measuring cyclomatic complexity across a GitHub org with Radon & Streamlit</span>
               <span className="font-mono text-xs text-[#8B93A1]">Draft</span>
