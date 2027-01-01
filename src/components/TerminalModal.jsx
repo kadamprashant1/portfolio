@@ -104,11 +104,18 @@ const TerminalModal = ({ activeSection, onClose }) => {
               <div key={proj.id} className="border border-[rgba(0,240,255,0.3)] p-4 rounded">
                 <h4 className="font-bold mb-2 text-accent">{proj.title}</h4>
                 <p className="text-sm mb-3">{proj.description}</p>
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex gap-2">
+                <div className="flex justify-between items-center gap-3 text-xs">
+                  <div className="flex flex-wrap gap-2">
                     {proj.tags.map(tag => <span key={tag} className="opacity-70">#{tag}</span>)}
                   </div>
-                  <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="hover:underline">VIEW_SOURCE</a>
+                  <div className="flex items-center gap-3 shrink-0">
+                    {proj.liveLink && (
+                      <a href={proj.liveLink} target="_blank" rel="noreferrer" className="text-[#4F9E6B] hover:underline">VIEW_LIVE</a>
+                    )}
+                    {proj.sourceLink && (
+                      <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="hover:underline">VIEW_SOURCE</a>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
