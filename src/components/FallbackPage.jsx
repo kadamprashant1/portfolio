@@ -1,6 +1,6 @@
 import React from 'react';
 import { portfolioData } from '../data/portfolioData';
-import { Mail, Code } from 'lucide-react';
+import { Mail, Code, ExternalLink } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 
 const FallbackPage = () => {
@@ -136,9 +136,18 @@ const FallbackPage = () => {
                 ))}
               </div>
               <p className="flex-grow mb-6 text-sm">{proj.description}</p>
-              <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-mono text-accent hover:text-white transition-colors uppercase text-sm self-start">
-                <FaGithub size={16} /> View Source
-              </a>
+              <div className="flex items-center gap-4">
+                {proj.liveLink && (
+                  <a href={proj.liveLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-mono text-[#4F9E6B] hover:text-white transition-colors uppercase text-sm self-start">
+                    <ExternalLink size={16} /> Live Demo
+                  </a>
+                )}
+                {proj.sourceLink && (
+                  <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-mono text-accent hover:text-white transition-colors uppercase text-sm self-start">
+                    <FaGithub size={16} /> View Source
+                  </a>
+                )}
+              </div>
             </div>
           ))}
         </div>

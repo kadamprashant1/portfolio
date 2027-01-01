@@ -75,6 +75,14 @@ export const portfolioData = {
   },
   projects: [
     {
+      id: 7,
+      title: "Twiggy Genie — AI-Powered Food Ordering Assistant",
+      tags: ["MCP", "TypeScript", "Prisma-7", "PostgreSQL", "Redis","AI SDK", "Gemini", "OpenRouter"],
+      description: "Hackathon project (2026). Twiggy Genie, an AI food-ordering assistant using 11-tool stateless MCP server, with LLM for English/Hindi/Hinglish ordering. Server-enforced commerce guardrails, transactional preview-to-order confirmation, row-level concurrency control, prompt-injection protection, voice interaction; deployed via Render, Vercel and Supabase.",
+      sourceLink: "https://github.com/kadamprashant1/Twiggy-Genie",
+      liveLink: "https://twiggy-genie-prashant.vercel.app/"
+    },
+    {
       id: 6,
       title: "RAG – Survey Paper Assistant (Draft Studio)",
       tags: ["RAG", "LLM", "LangChain", "Vector Databases"],

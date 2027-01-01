@@ -94,6 +94,7 @@ export default function MainLandingPage({ onLaunch3D }) {
         </a>
         <div className="landing-nav-links hidden md:flex gap-6 text-[13.5px]">
           <a href="#about" className="hover:text-[#EDEAE0] transition-colors">About</a>
+          <a href="#experience" className="hover:text-[#EDEAE0] transition-colors">Experience</a>
           <a href="#projects" className="hover:text-[#EDEAE0] transition-colors">Projects</a>
           <a href="#open-source" className="hover:text-[#EDEAE0] transition-colors">Open Source</a>
           <a href="#education" className="hover:text-[#EDEAE0] transition-colors">Education</a>
@@ -114,10 +115,10 @@ export default function MainLandingPage({ onLaunch3D }) {
                 Software Engineer · NITK Surathkal
               </div>
               <h1 className="landing-hero-title font-serif text-3xl md:text-4xl lg:text-[44px] font-medium tracking-tight leading-[1.08] mb-5">
-                Prashant Kadam builds things, breaks things, and writes down what he learns.
+                <span className="text-[#E8A33D]">Prashant Kadam</span> builds things, breaks things, and writes down what he learns.
               </h1>
               <p className="text-[#A8B0BF] text-base max-w-[620px] mb-8 leading-relaxed">
-                Software Engineer Trainee at Cisco (2024–2025), Contributed to STUBIT, a Python-based QoS automation testing framework, reducing test execution time by 41%, and developed tools for flaky test detection and code quality analysis. Optimized application performance through Redis caching, achieving an 85% response-time improvement, while enhancing SQL queries, automating CI/CD pipelines, and improving software reliability and maintainability.
+                Student @NITK, Ex - Cisco
               </p>
               <div className="flex gap-3 flex-wrap mb-10">
                 <button
@@ -127,7 +128,7 @@ export default function MainLandingPage({ onLaunch3D }) {
                   <span></span> PLAY GAMES
                 </button>
                 <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#EDEAE0] no-underline transition-colors" href="#projects">
-                  $ view projects →
+                  view projects →
                 </a>
                 <a className="landing-secondary-button border border-[rgba(237,234,224,0.18)] hover:border-[#EDEAE0] font-mono font-medium text-xs md:text-sm px-5 py-3 rounded-lg text-[#A8B0BF] hover:text-[#EDEAE0] no-underline transition-colors" href="#contact">
                   Get in touch
@@ -150,16 +151,12 @@ export default function MainLandingPage({ onLaunch3D }) {
               <div className="text-xs text-[#8B93A1] mt-1">public repos</div>
             </div>
             <div className="p-3 md:border-r border-b md:border-b-0 border-[rgba(237,234,224,0.10)]">
-              <div className="font-mono text-xl md:text-2xl font-semibold text-[#EDEAE0]">1</div>
-              <div className="text-xs text-[#8B93A1] mt-1">PR merged upstream</div>
+              <div className="font-mono text-xl md:text-2xl font-semibold text-[#EDEAE0]">1+</div>
+              <div className="text-xs text-[#8B93A1] mt-1">Opensource PR merged</div>
             </div>
             <div className="p-3 border-r border-[rgba(237,234,224,0.10)]">
               <div className="font-mono text-xl md:text-2xl font-semibold text-[#EDEAE0]">3</div>
               <div className="text-xs text-[#8B93A1] mt-1">competitive coding profiles</div>
-            </div>
-            <div className="p-3">
-              <div className="font-mono text-xl md:text-2xl font-semibold text-[#4F9E6B]">85.57%</div>
-              <div className="text-xs text-[#8B93A1] mt-1">latency cut via Redis</div>
             </div>
           </div>
           {githubError && (
@@ -167,6 +164,31 @@ export default function MainLandingPage({ onLaunch3D }) {
               GitHub profile unavailable: {githubError}
             </p>
           )}
+        </section>
+        {/* WORK EXPERIENCE */}
+        <section className="py-16 border-t border-[rgba(237,234,224,0.10)]" id="experience">
+          <div className="mb-7">
+            <h2 className="font-serif text-2xl font-medium mb-2">Experience</h2>
+            <p className="text-[#8B93A1] text-sm">Engineering roles and the work shipped in them.</p>
+          </div>
+          <div className="flex flex-col gap-4">
+            {portfolioData.experience.map((exp) => (
+              <div key={exp.id} className="bg-[#1B1F26] border border-[rgba(237,234,224,0.18)] border-l-4 border-l-[#E8A33D] rounded-r-xl rounded-l-lg p-5">
+                <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2 mb-1">
+                  <div className="font-mono text-sm font-semibold text-[#EDEAE0]">{exp.title}</div>
+                  <span className="inline-block self-start md:self-auto bg-[#20242C] border border-[rgba(237,234,224,0.10)] px-3 py-1 rounded text-xs font-mono text-[#8B93A1] shrink-0">
+                    {exp.dateRange}
+                  </span>
+                </div>
+                <div className="text-xs text-[#E8A33D] font-mono mb-3">{exp.organization}</div>
+                <ul className="list-disc list-outside ml-4 space-y-1.5 text-xs md:text-[13px] text-[#A8B0BF] leading-relaxed">
+                  {Array.isArray(exp.description)
+                    ? exp.description.map((desc, idx) => <li key={idx}>{desc}</li>)
+                    : <li>{exp.description}</li>}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* PROJECTS */}
@@ -188,13 +210,20 @@ export default function MainLandingPage({ onLaunch3D }) {
                   </div>
                 </div>
                 <p className="text-[#8B93A1] text-xs leading-relaxed flex-1">{proj.description}</p>
-                <div className="flex justify-between items-center pt-2 border-t border-[rgba(237,234,224,0.10)] text-xs">
-                  <span className="font-mono text-[#8B93A1]">{proj.tags.slice(1).join(' · ')}</span>
-                  {proj.sourceLink && (
-                    <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="text-[#E8A33D] hover:underline font-medium font-mono text-[11.5px]">
-                      Source →
-                    </a>
-                  )}
+                <div className="flex justify-between items-center gap-3 pt-2 border-t border-[rgba(237,234,224,0.10)] text-xs">
+                  <span className="font-mono text-[#8B93A1] min-w-0">{proj.tags.slice(1).join(' · ')}</span>
+                  <div className="flex items-center gap-3 shrink-0 font-mono text-[11.5px] font-medium">
+                    {proj.liveLink && (
+                      <a href={proj.liveLink} target="_blank" rel="noreferrer" className="text-[#4F9E6B] hover:underline">
+                        Live ↗
+                      </a>
+                    )}
+                    {proj.sourceLink && (
+                      <a href={proj.sourceLink} target="_blank" rel="noreferrer" className="text-[#E8A33D] hover:underline">
+                        Source →
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import Lenis from 'lenis';
 import MainLandingPage from './components/MainLandingPage';
 
 const FlightScene = lazy(() => import('./components/FlightScene'));
@@ -41,6 +42,21 @@ function App() {
     return () => {
       document.body.style.overflow = 'auto';
     };
+  }, [viewState]);
+
+  // Smooth scrolling for scrollable views (landing + fallback), disabled in 3D flight view
+  useEffect(() => {
+    if (viewState === 'flight') return undefined;
+
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.09,
+      wheelMultiplier: 0.9,
+      anchors: true,
+      stopInertiaOnNavigate: true,
+    });
+
+    return () => lenis.destroy();
   }, [viewState]);
 
   if (viewState === 'landing') {
